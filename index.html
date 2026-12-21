@@ -5,7 +5,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>La GranJA 2027</title>
-    <link rel="icon" type="image.png" href="img/Logo JA Dorado.png" />
+    <link rel="icon" type="image/png" href="img/Logo JA Dorado.png" />
     <link rel="stylesheet" href="css/styles.css" />
   </head>
 
@@ -55,10 +55,12 @@
         <section id="calendar-view" class="hidden">
           <div class="calendar-header">
             <button id="back-to-months" class="btn-secondary">← Volver a meses</button>
-            <h3 id="current-month-title"></h3>
-            <button id="fill-sabbaths-btn" class="btn-accent" title="Agrega Maranata Adoración a todos los sábados del mes">
-              + Llenar Sábados (18:00–19:00)
-            </button>
+
+            <div class="month-nav">
+              <button type="button" id="prev-month-btn" class="btn-nav" title="Mes anterior">◀</button>
+              <h3 id="current-month-title"></h3>
+              <button type="button" id="next-month-btn" class="btn-nav" title="Mes siguiente">▶</button>
+            </div>
           </div>
 
           <div class="weekdays">
@@ -121,7 +123,7 @@
             <button type="button" id="quick-maranata-btn" class="btn-accent hidden">
               Usar plantilla Maranata Adoración
             </button>
-            <button type="submit" class="btn-primary">Guardar actividad</button>
+            <button type="submit" id="save-activity-btn" class="btn-primary">Guardar actividad</button>
           </div>
         </form>
       </div>

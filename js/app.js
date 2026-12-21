@@ -158,37 +158,33 @@ function renderCalendar(monthIdx) {
   }
 }
 
-// Botón rápido 
-document.getElementById("fill-sabbaths-btn").addEventListener("click", async () => {
-  const daysInMonth = new Date(YEAR, currentMonthIndex + 1, 0).getDate();
-  for (let day = 1; day <= daysInMonth; day++) {
-    const d = new Date(YEAR, currentMonthIndex, day);
-    if (d.getDay() === 6) {
-      const key = `${YEAR}-${String(currentMonthIndex + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-      activities[key] = activities[key] || [];
-      const exists = activities[key].some((e) => e.title.toLowerCase().includes("maranata"));
-      if (!exists) {
-        activities[key].push({
-          fecha: key,
-          titulo: "Culto Joven: Maranata Adoración",
-          hora_inicio: "18:00",
-          hora_fin: "19:00",
-          notas: "Programa semanal Tema JA 2027"
-        });
-      }
-    }
-  }
-  
-  if (nuevas.length === 0) return;
+const prevMonthBtn = document.getElementById("prev-month-btn");
+const nextMonthBtn = document.getElementById("next-month-btn");
 
-  const {error} = await sb.from("actividades").insert(nuevas);
-  if (error) {
-    console.error("Error insertando sábados:", error);
-    return
-  }
+function updateMonthNavButtons() {
+  prevMonthBtn.disabled = currentMonthIndex === 0;  // Enero
+  nextMonthBtn.disabled = currentMonthIndex === 11; // Diciembre
+}
 
-  await loadActivitiesFromDB();
-  renderCalendar(currentMonthIndex);
+function openMonth(monthIdx) {
+  currentMonthIndex = monthIdx;
+  monthsView.classList.add("hidden");
+  calendarView.classList.remove("hidden");
+  document.getElementById("current-month-title").textContent = `${MONTHS[monthIdx]} ${YEAR}`;
+  updateMonthNavButtons();
+  renderCalendar(monthIdx);
+}
+
+prevMonthBtn.addEventListener("click", () => {
+  if (currentMonthIndex > 0) {
+    openMonth(currentMonthIndex - 1);
+  }
+});
+
+nextMonthBtn.addEventListener("click", () => {
+  if (currentMonthIndex < 11) {
+    openMonth(currentMonthIndex + 1);
+  }
 });
 
 
@@ -224,7 +220,7 @@ function showFormView(ev = null) {
     quickBtn.classList.add("hidden");
 
   } else {
-    
+
     // +
     formModeTitle.textContent = "Nueva actividad";
     saveActivityBtn.textContent = "Guardar actividad";
