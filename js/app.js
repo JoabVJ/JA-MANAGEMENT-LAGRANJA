@@ -7,7 +7,8 @@ const MONTHS = [
 // Credenciales demo (en producción, reemplaza esto por un fetch a login.php)
 const DEMO_USERS = {
   benja: "lagranja2027",
-  sheila: "sheila123"
+  sheila: "sheila123",
+  joab: "123"
 };
 
 const STORAGE_KEY = "mj_lagranja_actividades_2027";
