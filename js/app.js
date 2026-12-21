@@ -4,7 +4,6 @@ const MONTHS = [
   "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
 ];
 
-// Credenciales demo (en producción, reemplaza esto por un fetch a login.php)
 const DEMO_USERS = {
   benja: "lagranja2027",
   sheila: "sheila123",
@@ -15,7 +14,6 @@ const STORAGE_KEY = "mj_lagranja_actividades_2027";
 let activities = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
 let currentMonthIndex = 0;
 
-// Elementos del DOM
 const loginView = document.getElementById("login-view");
 const appView = document.getElementById("app-view");
 const monthsView = document.getElementById("months-view");
@@ -24,7 +22,7 @@ const monthsGrid = document.getElementById("months-grid");
 const calendarGrid = document.getElementById("calendar-grid");
 const dayModal = document.getElementById("day-modal");
 
-// --- AUTENTICACIÓN ---
+
 document.getElementById("login-form").addEventListener("submit", (e) => {
   e.preventDefault();
   const user = document.getElementById("username").value.trim().toLowerCase();
@@ -51,7 +49,7 @@ function showApp(user) {
   renderMonths();
 }
 
-// --- MESES ---
+
 function renderMonths() {
   monthsGrid.innerHTML = "";
   MONTHS.forEach((name, idx) => {
@@ -71,7 +69,7 @@ function countEventsInMonth(monthIdx) {
     .reduce((sum, k) => sum + activities[k].length, 0);
 }
 
-// --- CALENDARIO ---
+
 function openMonth(monthIdx) {
   currentMonthIndex = monthIdx;
   monthsView.classList.add("hidden");
@@ -121,7 +119,7 @@ function renderCalendar(monthIdx) {
   }
 }
 
-// Botón rápido para llenar todos los sábados del mes con Maranata Adoración
+// Botón rápido 
 document.getElementById("fill-sabbaths-btn").addEventListener("click", () => {
   const daysInMonth = new Date(YEAR, currentMonthIndex + 1, 0).getDate();
   for (let day = 1; day <= daysInMonth; day++) {
@@ -143,7 +141,7 @@ document.getElementById("fill-sabbaths-btn").addEventListener("click", () => {
   saveAndRefresh();
 });
 
-// --- MODAL DE DÍA ---
+
 function openDayModal(dateKey, day, isSabbath) {
   document.getElementById("selected-date-key").value = dateKey;
   document.getElementById("modal-date-title").textContent =
@@ -215,18 +213,18 @@ function saveAndRefresh() {
   renderCalendar(currentMonthIndex);
 }
 
-// Mantener sesión si recarga la página
+
 const savedUser = sessionStorage.getItem("mj_user");
 if (savedUser) showApp(savedUser);
 
-// Cerrar al hacer clic fuera del cuadro del modal
+
 dayModal.addEventListener("click", (e) => {
   if (e.target === dayModal) {
     dayModal.classList.add("hidden");
   }
 });
 
-// Cerrar con la tecla Escape
+
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !dayModal.classList.contains("hidden")) {
     dayModal.classList.add("hidden");
