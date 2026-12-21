@@ -277,3 +277,21 @@ document.addEventListener("keydown", (e) => {
     await showApp(session.user)
   }
 })();
+
+// Escuchar cambios en tiempo real de otros usuarios de la directiva
+sb.channel("cambios-actividades")
+  .on(
+    "postgres_changes",
+    { event: "*", schema: "public", table: "actividades" },
+    async () => {
+      if (!appView.classList.contains("hidden")) {
+        await loadActivitiesFromDB();
+        if (!calendarView.classList.contains("hidden")) {
+          renderCalendar(currentMonthIndex);
+        } else {
+          renderMonths();
+        }
+      }
+    }
+  )
+  .subscribe();
