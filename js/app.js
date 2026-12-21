@@ -87,8 +87,8 @@ document.getElementById("back-to-months").addEventListener("click", () => {
 
 function renderCalendar(monthIdx) {
   calendarGrid.innerHTML = "";
-  const firstDay = new Date(YEAR, monthIdx, 1).getDay(); // 0=Dom, 1=Lun...
-  const offset = (firstDay + 6) % 7; // Ajuste para que la semana empiece en Lunes
+  const firstDay = new Date(YEAR, monthIdx, 1).getDay(); 
+  const offset = firstDay; 
   const daysInMonth = new Date(YEAR, monthIdx + 1, 0).getDate();
 
   for (let i = 0; i < offset; i++) {
