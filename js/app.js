@@ -362,3 +362,195 @@ sb.channel("cambios-actividades")
     }
   )
   .subscribe();
+
+// CULTO JOVEN 
+const DEFAULT_PROGRAM_TEMPLATE = [
+  { emoji: "🧑‍💼", seccion: "Encargado/a Culto JA", placeholder: "Ej: Joab Vivanco", valor: "", confirmado: false },
+  { emoji: "👋🏻", seccion: "Bienvenida/Presentadores", placeholder: "Ej: Ashier Candia", valor: "", confirmado: false },
+  { emoji: "🫂", seccion: "Dinámica de Bienvenida", placeholder: "Ej: (Dar 3 abrazos, etc)", valor: "", confirmado: false },
+  { emoji: "🎶", seccion: "Alabanza inicial", placeholder: "Ej: Enteramente fiel", valor: "", confirmado: false },
+  { emoji: "🙏🏻", seccion: "Meditación y Oración", placeholder: "Ej: Efesios 5:21", valor: "", confirmado: false },
+  { emoji: "🎲", seccion: "Concurso", placeholder: "Ej: Benjamín Sepu", valor: "", confirmado: false },
+  { emoji: "🛐", seccion: "Momento de Oración", placeholder: "Ej: Coni Muñoz", valor: "", confirmado: false },
+  { emoji: "🤝🏻", seccion: "Ofrendas", placeholder: "Ej: Himno (77) \"Sea Exaltado\"", valor: "", confirmado: false },
+  { emoji: "📖", seccion: "Tema Central", placeholder: "Ej: Joab Vivanco", valor: "", confirmado: false },
+  { emoji: "🙏🏻", seccion: "Oración Final", placeholder: "Ej: Predicador/a", valor: "", confirmado: false },
+  { emoji: "🫂", seccion: "Dinámica de Despedida", placeholder: "Ej: (Feliz Semana a su hermano)", valor: "", confirmado: false }
+];
+
+const programModal = document.getElementById("program-modal");
+const programTitle = document.getElementById("program-title");
+const programItemsList = document.getElementById("program-items-list");
+const openProgramBtn = document.getElementById("open-program-btn");
+const closeProgramModalBtn = document.getElementById("close-program-modal");
+const copyProgramBtn = document.getElementById("copy-program-btn");
+
+let currentProgramDate = null;
+let currentProgramItems = [];
+
+async function openProgramModal(dateKey) {
+  currentProgramDate = dateKey;
+  const [, month, day] = dateKey.split("-");
+  programTitle.textContent = `⛪ Culto Joven ${day}/${month}`;
+
+  // Buscar programa existente en Supabase
+  const { data, error } = await sb
+    .from("programas_culto")
+    .select("items")
+    .eq("fecha", dateKey)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Error cargando programa:", error);
+  }
+
+  if (data && Array.isArray(data.items) && data.items.length > 0) {
+    currentProgramItems = data.items;
+  } else {
+    currentProgramItems = DEFAULT_PROGRAM_TEMPLATE.map((item) => ({ ...item }));
+  }
+
+  renderProgramItems();
+  programModal.classList.remove("hidden");
+}
+
+async function saveProgramToDB() {
+  if (!currentProgramDate) return;
+  const { error } = await sb
+    .from("programas_culto")
+    .upsert(
+      {
+        fecha: currentProgramDate,
+        items: currentProgramItems,
+        updated_at: new Date().toISOString()
+      },
+      { onConflict: "fecha" }
+    );
+
+  if (error) {
+    console.error("Error guardando programa:", error);
+  }
+}
+
+function renderProgramItems() {
+  programItemsList.innerHTML = "";
+
+  currentProgramItems.forEach((item, index) => {
+    const row = document.createElement("div");
+    row.className = `program-row ${item.confirmado ? "confirmed" : ""}`;
+
+    row.innerHTML = `
+      <div class="program-row-top">
+        <span class="program-label">${item.emoji} ${item.seccion}</span>
+      </div>
+      <div class="program-row-input-group">
+        <input
+          type="text"
+          class="program-input"
+          placeholder="${item.placeholder || ""}"
+          value="${(item.valor || "").replace(/"/g, "&quot;")}"
+          ${item.confirmado ? "disabled" : ""}
+        />
+        ${
+          item.confirmado
+            ? `<button type="button" class="btn-program-edit" title="Editar">✏️</button>`
+            : `<button type="button" class="btn-program-check" title="Confirmar">✅</button>`
+        }
+      </div>
+    `;
+
+    const input = row.querySelector(".program-input");
+
+    if (item.confirmado) {
+      // Lápiz: desbloquea para editar
+      row.querySelector(".btn-program-edit").addEventListener("click", async () => {
+        currentProgramItems[index].confirmado = false;
+        renderProgramItems();
+        await saveProgramToDB();
+      });
+    } else {
+      // Ticket: guarda el texto y confirma
+      const confirmBtn = row.querySelector(".btn-program-check");
+      const confirmar = async () => {
+        currentProgramItems[index].valor = input.value.trim();
+        currentProgramItems[index].confirmado = true;
+        renderProgramItems();
+        await saveProgramToDB();
+      };
+      confirmBtn.addEventListener("click", confirmar);
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          confirmar();
+        }
+      });
+    }
+
+    programItemsList.appendChild(row);
+  });
+}
+
+// Botón ⛪ dentro del modal del día
+if (openProgramBtn) {
+  openProgramBtn.addEventListener("click", () => {
+    const dateKey = document.getElementById("selected-date-key").value;
+    if (dateKey) openProgramModal(dateKey);
+  });
+}
+
+// Botón para copiar el programa listo para WhatsApp
+if (copyProgramBtn) {
+  copyProgramBtn.addEventListener("click", async () => {
+    const [, month, day] = currentProgramDate.split("-");
+    const encabezado = `*====| CULTO JOVEN ${day}/${month} |====*\n\n`;
+    const cuerpo = currentProgramItems
+      .map((item) => {
+        const val = item.valor || item.placeholder || "Por confirmar";
+        if (item.seccion === "Encargado/a Culto JA") {
+          return `_(${item.seccion}: ${val})_\n`;
+        }
+        return `${item.emoji} *${item.seccion}:*\n       ${val}\n`;
+      })
+      .join("\n");
+
+    try {
+      await navigator.clipboard.writeText(encabezado + cuerpo);
+      const original = copyProgramBtn.textContent;
+      copyProgramBtn.textContent = "✅ ¡Copiado!";
+      setTimeout(() => (copyProgramBtn.textContent = original), 1800);
+    } catch (err) {
+      console.error("No se pudo copiar:", err);
+    }
+  });
+}
+
+// Cerrar modal de programa
+if (closeProgramModalBtn) {
+  closeProgramModalBtn.addEventListener("click", () => {
+    programModal.classList.add("hidden");
+  });
+}
+if (programModal) {
+  programModal.addEventListener("click", (e) => {
+    if (e.target === programModal) programModal.classList.add("hidden");
+  });
+}
+
+// Tiempo real para programas_culto
+sb.channel("cambios-programas")
+  .on(
+    "postgres_changes",
+    { event: "*", schema: "public", table: "programas_culto" },
+    async (payload) => {
+      if (
+        !programModal.classList.contains("hidden") &&
+        payload.new &&
+        payload.new.fecha === currentProgramDate &&
+        Array.isArray(payload.new.items)
+      ) {
+        currentProgramItems = payload.new.items;
+        renderProgramItems();
+      }
+    }
+  )
+  .subscribe();

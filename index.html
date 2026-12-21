@@ -86,8 +86,11 @@
         </div>
 
         <div id="day-list-view">
-        <ul id="activities-list" class="activities-list"></ul>
-        <button type="button" id="open-add-form-btn" class="btn-primary btn-add">+</button>
+          <ul id="activities-list" class="activities-list"></ul>
+          <div class="day-bottom-actions">
+            <button type="button" id="open-add-form-btn" class="btn-primary btn-add" title="Agregar actividad">+</button>
+            <button type="button" id="open-program-btn" class="btn-accent btn-church" title="Programa de Culto Joven">⛪</button>
+          </div>
         </div>
 
         <form id="activity-form" class="hidden">
@@ -126,6 +129,24 @@
             <button type="submit" id="save-activity-btn" class="btn-primary">Guardar actividad</button>
           </div>
         </form>
+      </div>
+    </div>
+
+    <!-- CULTO JOVEN -->
+    <div id="program-modal" class="modal hidden">
+      <div class="modal-content modal-program">
+        <div class="modal-header">
+          <div>
+            <h3 id="program-title">⛪ Culto Joven</h3>
+            <span id="program-subtitle" class="subtitle-sm">Programa y responsables</span>
+          </div>
+          <div class="program-header-actions">
+            <button type="button" id="copy-program-btn" class="btn-secondary btn-sm" title="Copiar formato para WhatsApp">📋 Copiar WhatsApp</button>
+            <button type="button" id="close-program-modal" class="btn-icon" title="Cerrar">✕</button>
+          </div>
+        </div>
+
+        <div id="program-items-list" class="program-items-list"></div>
       </div>
     </div>
 
