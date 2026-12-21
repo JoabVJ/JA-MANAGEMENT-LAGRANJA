@@ -1,109 +1,110 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MJ IASD La Granja — Gestión 2027</title>
-  <link rel="stylesheet" href="css/styles.css" />
-</head>
-<body>
-  <!-- VISTA DE LOGIN -->
-  <section id="login-view" class="centered-view">
-    <div class="card login-card">
-      <h1>Ministerio Joven</h1>
-      <p class="subtitle">IASD La Granja · Planificación JA 2027</p>
-      <form id="login-form">
-        <label for="username">Usuario</label>
-        <input type="text" id="username" placeholder="Ej: admin" required />
+  <!DOCTYPE html>
+  <html lang="es">
 
-        <label for="password">Contraseña</label>
-        <input type="password" id="password" placeholder="••••••" required />
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>La GranJA 2027</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
 
-        <button type="submit" class="btn-primary">Ingresar</button>
-        <p id="login-error" class="error-msg"></p>
-      </form>
-      <p class="hint">Demo: usuario <strong>admin</strong> / clave <strong>ja2027</strong></p>
-    </div>
-  </section>
+  <body>
+    <!-- VISTA DE LOGIN -->
+    <section id="login-view" class="centered-view">
+      <div class="card login-card">
+        <h1>Ministerio Joven</h1>
+        <p class="subtitle">IASD La Granja · Planificación JA 2027</p>
+        <form id="login-form">
+          <label for="username">Usuario</label>
+          <input type="text" id="username" placeholder="Ej: user" required />
 
-  <!-- VISTA PRINCIPAL -->
-  <div id="app-view" class="hidden">
-    <header class="topbar">
-      <div>
-        <h2>MJ IASD La Granja</h2>
-        <span class="badge">Tema JA 2027 · Maranata Adoración</span>
+          <label for="password">Contraseña</label>
+          <input type="password" id="password" placeholder="••••••" required />
+
+          <button type="submit" class="btn-primary">Ingresar</button>
+          <p id="login-error" class="error-msg"></p>
+        </form>    <!--   <p class="hint">Demo: usuario <strong>admin</strong> / clave <strong>ja2027</strong></p> -->
       </div>
-      <div class="topbar-actions">
-        <span id="user-greeting"></span>
-        <button id="logout-btn" class="btn-secondary">Cerrar sesión</button>
-      </div>
-    </header>
+    </section>
 
-    <main class="container">
-      <!-- Selector de meses -->
-      <section id="months-view">
-        <h3>Selecciona un mes</h3>
-        <div id="months-grid" class="months-grid"></div>
-      </section>
-
-      <!-- Vista de calendario del mes seleccionado -->
-      <section id="calendar-view" class="hidden">
-        <div class="calendar-header">
-          <button id="back-to-months" class="btn-secondary">← Volver a meses</button>
-          <h3 id="current-month-title"></h3>
-          <button id="fill-sabbaths-btn" class="btn-accent" title="Agrega Maranata Adoración a todos los sábados del mes">
-            + Llenar Sábados (18:00–19:00)
-          </button>
+    <!-- VISTA PRINCIPAL -->
+    <div id="app-view" class="hidden">
+      <header class="topbar">
+        <div>
+          <h2>La GranJA 2027</h2>
+          <span class="badge">Tema JA 2027 · Maranata Adoración</span>
         </div>
-
-        <div class="weekdays">
-          <div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div>
-          <div class="sabbath-col">Sáb</div><div>Dom</div>
+        <div class="topbar-actions">
+          <span id="user-greeting"></span>
+          <button id="logout-btn" class="btn-secondary">Cerrar sesión</button>
         </div>
-        <div id="calendar-grid" class="calendar-grid"></div>
-      </section>
-    </main>
-  </div>
+      </header>
 
-  <!-- MODAL PARA ACTIVIDADES DEL DÍA -->
-  <div id="day-modal" class="modal hidden">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h3 id="modal-date-title"></h3>
-        <button id="close-modal" class="btn-icon">✕</button>
-      </div>
+      <main class="container">
+        <!-- Selector de meses -->
+        <section id="months-view">
+          <h3>Selecciona un mes</h3>
+          <div id="months-grid" class="months-grid"></div>
+        </section>
 
-      <ul id="activities-list" class="activities-list"></ul>
-
-      <form id="activity-form">
-        <input type="hidden" id="selected-date-key" />
-        <label for="act-title">Actividad</label>
-        <input type="text" id="act-title" placeholder="Ej: Culto Joven / Maranata Adoración" required />
-
-        <div class="row">
-          <div>
-            <label for="act-start">Inicio</label>
-            <input type="time" id="act-start" value="18:00" />
+        <!-- Vista de calendario del mes seleccionado -->
+        <section id="calendar-view" class="hidden">
+          <div class="calendar-header">
+            <button id="back-to-months" class="btn-secondary">← Volver a meses</button>
+            <h3 id="current-month-title"></h3>
+            <!-- <button id="fill-sabbaths-btn" class="btn-accent" title="Agrega Maranata Adoración a todos los sábados del mes">
+              + Llenar Sábados (18:00–19:00)
+            </button> -->
           </div>
-          <div>
-            <label for="act-end">Término</label>
-            <input type="time" id="act-end" value="19:00" />
+
+          <div class="weekdays">
+            <div>Dom</div><div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div>
+            <div class="sabbath-col">Sáb</div>
           </div>
-        </div>
-
-        <label for="act-notes">Detalles / Responsable</label>
-        <textarea id="act-notes" rows="2" placeholder="Ej: Dirección de jóvenes, música especial..."></textarea>
-
-        <div class="modal-actions">
-          <button type="button" id="quick-maranata-btn" class="btn-accent hidden">
-            Usar plantilla Maranata Adoración
-          </button>
-          <button type="submit" class="btn-primary">Guardar actividad</button>
-        </div>
-      </form>
+          <div id="calendar-grid" class="calendar-grid"></div>
+        </section>
+      </main>
     </div>
-  </div>
 
-  <script src="js/app.js"></script>
-</body>
-</html>
+    <!-- MODAL PARA ACTIVIDADES DEL DÍA -->
+    <div id="day-modal" class="modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 id="modal-date-title"></h3>
+          <button id="close-modal" class="btn-icon">✕</button>
+        </div>
+
+        <ul id="activities-list" class="activities-list"></ul>
+
+        <form id="activity-form">
+          <input type="hidden" id="selected-date-key" />
+          <label for="act-title">Actividad</label>
+          <input type="text" id="act-title" placeholder="Ej: Culto Joven / Maranata Adoración" required />
+
+          <div class="row">
+            <div>
+              <label for="act-start">Inicio</label>
+              <input type="time" id="act-start" value="18:00" />
+            </div>
+            <div>
+              <label for="act-end">Término</label>
+              <input type="time" id="act-end" value="19:00" />
+            </div>
+          </div>
+
+          <label for="act-notes">Detalles / Responsable</label>
+          <textarea id="act-notes" rows="2" placeholder="Ej: Dirección de jóvenes, música especial..."></textarea>
+
+          <div class="modal-actions">
+            <button type="button" id="quick-maranata-btn" class="btn-accent hidden">
+              Usar plantilla Maranata Adoración
+            </button>
+            <button type="submit" class="btn-primary">Guardar actividad</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="js/app.js"></script>
+  </body>
+  </html>
