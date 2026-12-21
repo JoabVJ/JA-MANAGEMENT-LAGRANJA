@@ -218,3 +218,17 @@ function saveAndRefresh() {
 // Mantener sesión si recarga la página
 const savedUser = sessionStorage.getItem("mj_user");
 if (savedUser) showApp(savedUser);
+
+// Cerrar al hacer clic fuera del cuadro del modal
+dayModal.addEventListener("click", (e) => {
+  if (e.target === dayModal) {
+    dayModal.classList.add("hidden");
+  }
+});
+
+// Cerrar con la tecla Escape
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !dayModal.classList.contains("hidden")) {
+    dayModal.classList.add("hidden");
+  }
+});
