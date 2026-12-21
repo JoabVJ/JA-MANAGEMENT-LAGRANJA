@@ -114,6 +114,15 @@ document.getElementById("back-to-months").addEventListener("click", () => {
   renderMonths();
 });
 
+const homeLogo = document.getElementById("home-logo");
+if (homeLogo) {
+  homeLogo.addEventListener("click", () => {
+    calendarView.classList.add("hidden");
+    monthsView.classList.remove("hidden");
+    renderMonths();
+  })
+}
+
 function renderCalendar(monthIdx) {
   calendarGrid.innerHTML = "";
   const firstDay = new Date(YEAR, monthIdx, 1).getDay(); 
@@ -237,11 +246,11 @@ document.getElementById("activity-form").addEventListener("submit", async (e) =>
   const key = document.getElementById("selected-date-key").value;
   
   const {error} = await sb.from("actividades").insert({
-    date: key,
-    title: document.getElementById("act-title").value.trim(),
-    start: document.getElementById("act-start").value,
-    end: document.getElementById("act-end").value,
-    notes: document.getElementById("act-notes").value.trim()
+    fecha: key,
+    titulo: document.getElementById("act-title").value.trim(),
+    hora_inicio: document.getElementById("act-start").value,
+    hora_fin: document.getElementById("act-end").value,
+    notas: document.getElementById("act-notes").value.trim()
   });
 
   if (error) {
