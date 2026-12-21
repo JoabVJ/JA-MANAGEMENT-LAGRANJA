@@ -73,17 +73,30 @@
 
     <!-- MODAL PARA ACTIVIDADES DEL DÍA -->
     <div id="day-modal" class="modal hidden">
-      <div class="modal-content">
+      <div class="modal-content modal-wide">
 
         <div class="modal-header">
-          <h3 id="modal-date-title"></h3>
-          <button type="button"  id="close-modal" class="btn-icon">✕</button>
+          <div>
+            <h3 id="modal-date-title"></h3>
+            <span id="modal-subtitle" class="subtitle-sm">Actividades programadas</span>
+          </div>
+          <button type="button"  id="close-modal" class="btn-icon" title="Cerrar">✕</button>
         </div>
 
+        <div id="day-list-view">
         <ul id="activities-list" class="activities-list"></ul>
+        <button type="button" id="open-add-form-btn" class="btn-primary btn-add">+</button>
+        </div>
 
-        <form id="activity-form">
+        <form id="activity-form" class="hidden">
           <input type="hidden" id="selected-date-key" />
+          <input type="hidden" id="editing-activity-id" />
+
+          <div class="form-header">
+            <h4 id="form-mode-title">Nueva Actividad</h4>
+            <button type="button" id="cancel-form-btn" class="btn-secondary btn-sm">← Volver a la lista</button>
+          </div>
+
           <label for="act-title">Actividad</label>
           <input type="text" id="act-title" placeholder="Ej: Culto Joven / Maranata Adoración" required />
 
@@ -115,6 +128,6 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="js/app.js?v=6"></script>
+    <script src="js/app.js"></script>
   </body>
   </html>

@@ -74,7 +74,7 @@ async function loadActivitiesFromDB() {
       title: row.titulo,
       start: row.hora_inicio.slice(0, 5),
       end: row.hora_fin.slice(0, 5),
-      notes: row_notas || ""
+      notes: row.notas || ""
     });
   });
 
@@ -192,15 +192,56 @@ document.getElementById("fill-sabbaths-btn").addEventListener("click", async () 
 });
 
 
+// --- MODAL DE DÍA (VER / AGREGAR / EDITAR) ---
+const dayListView = document.getElementById("day-list-view");
+const activityForm = document.getElementById("activity-form");
+const formModeTitle = document.getElementById("form-mode-title");
+const saveActivityBtn = document.getElementById("save-activity-btn");
+const editingIdInput = document.getElementById("editing-activity-id");
+let currentIsSabbath = false;
+
+function showListView() {
+  activityForm.classList.add("hidden");
+  dayListView.classList.remove("hidden");
+  editingIdInput.value = "";
+}
+
+function showFormView(ev = null) {
+  dayListView.classList.add("hidden");
+  activityForm.classList.remove("hidden");
+
+  const quickBtn = document.getElementById("quick-maranata-btn");
+
+  if (ev) {
+    // Modo edición (lápiz)
+    formModeTitle.textContent = "Editar actividad";
+    saveActivityBtn.textContent = "Guardar cambios";
+    editingIdInput.value = ev.id;
+    document.getElementById("act-title").value = ev.title;
+    document.getElementById("act-start").value = ev.start;
+    document.getElementById("act-end").value = ev.end;
+    document.getElementById("act-notes").value = ev.notes || "";
+    quickBtn.classList.add("hidden");
+  } else {
+    // Modo nueva actividad (+)
+    formModeTitle.textContent = "Nueva actividad";
+    saveActivityBtn.textContent = "Guardar actividad";
+    editingIdInput.value = "";
+    activityForm.reset();
+    document.getElementById("act-start").value = "18:00";
+    document.getElementById("act-end").value = "19:00";
+    quickBtn.classList.toggle("hidden", !currentIsSabbath);
+  }
+}
+
 function openDayModal(dateKey, day, isSabbath) {
+  currentIsSabbath = isSabbath;
   document.getElementById("selected-date-key").value = dateKey;
   document.getElementById("modal-date-title").textContent =
     `${day} de ${MONTHS[currentMonthIndex]} de ${YEAR}${isSabbath ? " (Sábado)" : ""}`;
 
-  const quickBtn = document.getElementById("quick-maranata-btn");
-  quickBtn.classList.toggle("hidden", !isSabbath);
-
   renderDayActivities(dateKey);
+  showListView();
   dayModal.classList.remove("hidden");
 }
 
@@ -209,30 +250,43 @@ function renderDayActivities(dateKey) {
   const dayEvents = activities[dateKey] || [];
   list.innerHTML = dayEvents.length
     ? ""
-    : `<li class="subtitle">Sin actividades registradas para este día.</li>`;
+    : `<li class="subtitle" style="margin-bottom:0.5rem;">Sin actividades registradas para este día.</li>`;
 
   dayEvents.forEach((ev) => {
     const li = document.createElement("li");
     li.className = "activity-item";
     li.innerHTML = `
-      <div>
+      <div class="activity-info">
         <strong>${ev.title}</strong>
-        <small>${ev.start} - ${ev.end} ${ev.notes ? "· " + ev.notes : ""}</small>
+        <small>${ev.start} - ${ev.end}${ev.notes ? " · " + ev.notes : ""}</small>
       </div>
-      <button type= "button" class="btn-delete">Eliminar</button>
+      <div class="activity-actions">
+        <button type="button" class="btn-edit" title="Editar">✏️</button>
+        <button type="button" class="btn-delete" title="Eliminar">🗑️</button>
+      </div>
     `;
+
+    li.querySelector(".btn-edit").addEventListener("click", () => {
+      showFormView(ev);
+    });
+
     li.querySelector(".btn-delete").addEventListener("click", async () => {
-      const {error} = await sb.from("actividades").delete().eq("id", ev.id);
+      const { error } = await sb.from("actividades").delete().eq("id", ev.id);
       if (error) {
-        console.error("Error eliminado", error);
+        console.error("Error eliminando:", error);
         return;
       }
       await loadActivitiesFromDB();
+      renderCalendar(currentMonthIndex);
       renderDayActivities(dateKey);
     });
+
     list.appendChild(li);
   });
 }
+
+document.getElementById("open-add-form-btn").addEventListener("click", () => showFormView(null));
+document.getElementById("cancel-form-btn").addEventListener("click", showListView);
 
 document.getElementById("quick-maranata-btn").addEventListener("click", () => {
   document.getElementById("act-title").value = "Culto Joven: Maranata Adoración";
@@ -241,29 +295,35 @@ document.getElementById("quick-maranata-btn").addEventListener("click", () => {
   document.getElementById("act-notes").value = "Programa semanal Tema JA 2027";
 });
 
-document.getElementById("activity-form").addEventListener("submit", async (e) => {
+activityForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   const key = document.getElementById("selected-date-key").value;
-  
-  const {error} = await sb.from("actividades").insert({
+  const editingId = editingIdInput.value;
+
+  const payload = {
     fecha: key,
     titulo: document.getElementById("act-title").value.trim(),
     hora_inicio: document.getElementById("act-start").value,
     hora_fin: document.getElementById("act-end").value,
     notas: document.getElementById("act-notes").value.trim()
-  });
+  };
+
+  let error;
+  if (editingId) {
+    ({ error } = await sb.from("actividades").update(payload).eq("id", editingId));
+  } else {
+    ({ error } = await sb.from("actividades").insert(payload));
+  }
 
   if (error) {
     console.error("Error guardando:", error);
     return;
   }
 
-  e.target.reset();
-  document.getElementById("act-start").value = "18:00";
-  document.getElementById("act-end").value = "19:00";
   await loadActivitiesFromDB();
   renderCalendar(currentMonthIndex);
   renderDayActivities(key);
+  showListView();
 });
 
 document.getElementById("close-modal").addEventListener("click", () => {
@@ -276,7 +336,7 @@ dayModal.addEventListener("click", (e) => {
 
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !dayModal.classList.contains("hidden")) {
-
+    dayModal.classList.add("hidden");
   }
 });
 
