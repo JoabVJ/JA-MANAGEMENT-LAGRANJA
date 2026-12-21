@@ -4,14 +4,11 @@ const MONTHS = [
   "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
 ];
 
-const DEMO_USERS = {
-  benja: "lagranja2027",
-  sheila: "sheila123",
-  joab: "123"
-};
+const SUPABASE_URL = "https://vfthldsacbbnqghzfpse.supabase.co/rest/v1/";
+const SUPABASE_ANON_KEY = "sb_publishable_CwYxJxCT3gJor9t9DXmjdA_MgAQ5aRK";
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-const STORAGE_KEY = "mj_lagranja_actividades_2027";
-let activities = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+let activities = {};
 let currentMonthIndex = 0;
 
 const loginView = document.getElementById("login-view");
@@ -23,32 +20,65 @@ const calendarGrid = document.getElementById("calendar-grid");
 const dayModal = document.getElementById("day-modal");
 
 
-document.getElementById("login-form").addEventListener("submit", (e) => {
+document.getElementById("login-form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const user = document.getElementById("username").value.trim().toLowerCase();
-  const pass = document.getElementById("password").value;
+  
+  const email = document.getAnimations.ElementById("username").value.trim();
+  const password = document.getElementById("password").value;
+  const errEl = document.getElementById("login-error");
+  errEl.textContent = "";
 
-  if (DEMO_USERS[user] && DEMO_USERS[user] === pass) {
-    sessionStorage.setItem("mj_user", user);
-    showApp(user);
-  } else {
-    document.getElementById("login-error").textContent = "Usuario o contraseña incorrectos.";
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+
+  if (error) {
+    errEl.textContent = "Correo o contraseña incorrectos.";
+    return;
   }
-});
+  await showApp(data.user);
+  });
 
-document.getElementById("logout-btn").addEventListener("click", () => {
-  sessionStorage.removeItem("mj_user");
+document.getElementById("logout-btn").addEventListener("click", async () => {
+  await sb.auth.signOut();
+  activities = {};
   appView.classList.add("hidden");
   loginView.classList.remove("hidden");
 });
 
-function showApp(user) {
+async function showApp(user) {
   loginView.classList.add("hidden");
   appView.classList.remove("hidden");
-  document.getElementById("user-greeting").textContent = `Hola, ${user}`;
+  document.getElementById("user-greeting").textContent = user.email;
+  await loadActivitiesFromDB();
   renderMonths();
 }
 
+async function loadActivitiesFromDB() {
+  const { data, error } = await sb
+    .from("actividades")
+    .select("*")
+    .gte("fecha", `${YEAR}-01-01`)
+    .lte("fecha", `${YEAR}-12-31`)
+    .order("hora_inicio", {ascending: true});
+
+  if (error) {
+    console.error("Error cargando actividades:", error);
+    return;
+  }
+
+  activities = {};
+  data.forEach((row) => {
+    const key = row.fecha;
+    if (!activities[key]) activities[key] = [];
+    activities[key].push({
+      id: row.id,
+      title: row.titulo,
+      start: row.hora_inicio.slice(0, 5),
+      end: row.hora_fin.slice(0, 5),
+      notes: row_notas || ""
+    });
+  });
+
+}
 
 function renderMonths() {
   monthsGrid.innerHTML = "";
@@ -120,7 +150,7 @@ function renderCalendar(monthIdx) {
 }
 
 // Botón rápido 
-document.getElementById("fill-sabbaths-btn").addEventListener("click", () => {
+document.getElementById("fill-sabbaths-btn").addEventListener("click", async () => {
   const daysInMonth = new Date(YEAR, currentMonthIndex + 1, 0).getDate();
   for (let day = 1; day <= daysInMonth; day++) {
     const d = new Date(YEAR, currentMonthIndex, day);
@@ -130,6 +160,7 @@ document.getElementById("fill-sabbaths-btn").addEventListener("click", () => {
       const exists = activities[key].some((e) => e.title.toLowerCase().includes("maranata"));
       if (!exists) {
         activities[key].push({
+          date: key,
           title: "Culto Joven: Maranata Adoración",
           start: "18:00",
           end: "19:00",
@@ -138,7 +169,17 @@ document.getElementById("fill-sabbaths-btn").addEventListener("click", () => {
       }
     }
   }
-  saveAndRefresh();
+  
+  if (nuevas.length === 0) return;
+
+  const {error} = await sb.from("actividades").insert(nuevas);
+  if (error) {
+    console.error("Error insertando sábados:", error);
+    return
+  }
+
+  await loadActivitiesFromDB();
+  renderCalendar(currentMonthIndex);
 });
 
 
@@ -161,7 +202,7 @@ function renderDayActivities(dateKey) {
     ? ""
     : `<li class="subtitle">Sin actividades registradas para este día.</li>`;
 
-  dayEvents.forEach((ev, idx) => {
+  dayEvents.forEach((ev) => {
     const li = document.createElement("li");
     li.className = "activity-item";
     li.innerHTML = `
@@ -169,11 +210,15 @@ function renderDayActivities(dateKey) {
         <strong>${ev.title}</strong>
         <small>${ev.start} - ${ev.end} ${ev.notes ? "· " + ev.notes : ""}</small>
       </div>
-      <button class="btn-delete" data-idx="${idx}">Eliminar</button>
+      <button type= "button" class="btn-delete">Eliminar</button>
     `;
-    li.querySelector(".btn-delete").addEventListener("click", () => {
-      activities[dateKey].splice(idx, 1);
-      saveAndRefresh();
+    li.querySelector(".btn-delete").addEventListener("click", async () => {
+      const {error} = await sb.from("actividades").delete().eq("id", ev.id);
+      if (error) {
+        console.error("Error eliminado", error);
+        return;
+      }
+      await loadActivitiesFromDB();
       renderDayActivities(dateKey);
     });
     list.appendChild(li);
@@ -187,20 +232,28 @@ document.getElementById("quick-maranata-btn").addEventListener("click", () => {
   document.getElementById("act-notes").value = "Programa semanal Tema JA 2027";
 });
 
-document.getElementById("activity-form").addEventListener("submit", (e) => {
+document.getElementById("activity-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const key = document.getElementById("selected-date-key").value;
-  activities[key] = activities[key] || [];
-  activities[key].push({
+  
+  const {error} = await sb.from("actividades").insert({
+    date: key,
     title: document.getElementById("act-title").value.trim(),
     start: document.getElementById("act-start").value,
     end: document.getElementById("act-end").value,
     notes: document.getElementById("act-notes").value.trim()
   });
+
+  if (error) {
+    console.error("Error guardando:", error);
+    return;
+  }
+
   e.target.reset();
   document.getElementById("act-start").value = "18:00";
   document.getElementById("act-end").value = "19:00";
-  saveAndRefresh();
+  await loadActivitiesFromDB();
+  renderCalendar(currentMonthIndex);
   renderDayActivities(key);
 });
 
@@ -208,25 +261,19 @@ document.getElementById("close-modal").addEventListener("click", () => {
   dayModal.classList.add("hidden");
 });
 
-function saveAndRefresh() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(activities));
-  renderCalendar(currentMonthIndex);
-}
-
-
-const savedUser = sessionStorage.getItem("mj_user");
-if (savedUser) showApp(savedUser);
-
-
 dayModal.addEventListener("click", (e) => {
-  if (e.target === dayModal) {
-    dayModal.classList.add("hidden");
-  }
+  if (e.target === dayModal) dayModal.classList.add("hidden");
 });
-
 
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !dayModal.classList.contains("hidden")) {
-    dayModal.classList.add("hidden");
+
   }
 });
+
+(async () => {
+  const {data: {session}} = await sb.auth.getSession();
+  if (session?.user) {
+    await showApp(session.user)
+  }
+})();
