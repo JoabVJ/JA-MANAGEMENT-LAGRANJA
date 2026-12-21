@@ -192,7 +192,6 @@ document.getElementById("fill-sabbaths-btn").addEventListener("click", async () 
 });
 
 
-// --- MODAL DE DÍA (VER / AGREGAR / EDITAR) ---
 const dayListView = document.getElementById("day-list-view");
 const activityForm = document.getElementById("activity-form");
 const formModeTitle = document.getElementById("form-mode-title");
@@ -213,7 +212,8 @@ function showFormView(ev = null) {
   const quickBtn = document.getElementById("quick-maranata-btn");
 
   if (ev) {
-    // Modo edición (lápiz)
+
+    //LAPIZ
     formModeTitle.textContent = "Editar actividad";
     saveActivityBtn.textContent = "Guardar cambios";
     editingIdInput.value = ev.id;
@@ -222,8 +222,10 @@ function showFormView(ev = null) {
     document.getElementById("act-end").value = ev.end;
     document.getElementById("act-notes").value = ev.notes || "";
     quickBtn.classList.add("hidden");
+
   } else {
-    // Modo nueva actividad (+)
+    
+    // +
     formModeTitle.textContent = "Nueva actividad";
     saveActivityBtn.textContent = "Guardar actividad";
     editingIdInput.value = "";
