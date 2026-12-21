@@ -83,6 +83,7 @@ button:hover { opacity: 0.9; }
   display: flex;
   align-items: center;
   gap: 0.85rem;
+  cursor: pointer;
 }
 
 .topbar-logo {
