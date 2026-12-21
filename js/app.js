@@ -23,7 +23,7 @@ const dayModal = document.getElementById("day-modal");
 document.getElementById("login-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   
-  const email = document.ElementById("username").value.trim();
+  const email = document.getElementById("username").value.trim();
   const password = document.getElementById("password").value;
   const errEl = document.getElementById("login-error");
   errEl.textContent = "";
