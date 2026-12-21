@@ -4,7 +4,7 @@ const MONTHS = [
   "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
 ];
 
-const SUPABASE_URL = "https://vfthldsacbbnqghzfpse.supabase.co/rest/v1/";
+const SUPABASE_URL = "https://vfthldsacbbnqghzfpse.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_CwYxJxCT3gJor9t9DXmjdA_MgAQ5aRK";
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -23,19 +23,19 @@ const dayModal = document.getElementById("day-modal");
 document.getElementById("login-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   
-  const email = document.getAnimations.ElementById("username").value.trim();
+  const email = document.ElementById("username").value.trim();
   const password = document.getElementById("password").value;
   const errEl = document.getElementById("login-error");
   errEl.textContent = "";
 
-  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+  const {data, error} = await sb.auth.signInWithPassword({ email, password });
 
   if (error) {
     errEl.textContent = "Correo o contraseña incorrectos.";
     return;
   }
   await showApp(data.user);
-  });
+});
 
 document.getElementById("logout-btn").addEventListener("click", async () => {
   await sb.auth.signOut();
@@ -160,11 +160,11 @@ document.getElementById("fill-sabbaths-btn").addEventListener("click", async () 
       const exists = activities[key].some((e) => e.title.toLowerCase().includes("maranata"));
       if (!exists) {
         activities[key].push({
-          date: key,
-          title: "Culto Joven: Maranata Adoración",
-          start: "18:00",
-          end: "19:00",
-          notes: "Programa semanal Tema JA 2027"
+          fecha: key,
+          titulo: "Culto Joven: Maranata Adoración",
+          hora_inicio: "18:00",
+          hora_fin: "19:00",
+          notas: "Programa semanal Tema JA 2027"
         });
       }
     }
