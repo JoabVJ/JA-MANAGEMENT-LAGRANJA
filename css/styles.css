@@ -537,3 +537,37 @@ button:hover { opacity: 0.9; }
   cursor: not-allowed;
   filter: grayscale(100%);
 }
+
+/* Mantener "Volver a meses" y las flechas en la misma fila */
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+}
+
+@media (max-width: 640px) {
+  #back-to-months {
+    font-size: 0.78rem;
+    padding: 0.45rem 0.6rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .month-nav {
+    gap: 0.3rem;
+    flex-shrink: 0;
+  }
+
+  .month-nav h3 {
+    min-width: auto;      /* Quita el ancho fijo de 155px que empujaba todo */
+    font-size: 0.92rem;
+    white-space: nowrap;
+  }
+
+  .btn-nav {
+    padding: 0.35rem 0.55rem;
+    font-size: 0.75rem;
+  }
+}
