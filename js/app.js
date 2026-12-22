@@ -365,17 +365,22 @@ sb.channel("cambios-actividades")
 
 // CULTO JOVEN 
 const DEFAULT_PROGRAM_TEMPLATE = [
-  { emoji: "🧑‍💼", seccion: "Encargado/a Culto JA", placeholder: "Ej: Joab Vivanco", valor: "", confirmado: false },
-  { emoji: "👋🏻", seccion: "Bienvenida/Presentadores", placeholder: "Ej: Ashier Candia", valor: "", confirmado: false },
-  { emoji: "🫂", seccion: "Dinámica de Bienvenida", placeholder: "Ej: (Dar 3 abrazos, etc)", valor: "", confirmado: false },
-  { emoji: "🎶", seccion: "Alabanza inicial", placeholder: "Ej: Enteramente fiel", valor: "", confirmado: false },
-  { emoji: "🙏🏻", seccion: "Meditación y Oración", placeholder: "Ej: Efesios 5:21", valor: "", confirmado: false },
-  { emoji: "🎲", seccion: "Concurso", placeholder: "Ej: Benjamín Sepu", valor: "", confirmado: false },
-  { emoji: "🛐", seccion: "Momento de Oración", placeholder: "Ej: Coni Muñoz", valor: "", confirmado: false },
-  { emoji: "🤝🏻", seccion: "Ofrendas", placeholder: "Ej: Himno (77) \"Sea Exaltado\"", valor: "", confirmado: false },
-  { emoji: "📖", seccion: "Tema Central", placeholder: "Ej: Joab Vivanco", valor: "", confirmado: false },
-  { emoji: "🙏🏻", seccion: "Oración Final", placeholder: "Ej: Predicador/a", valor: "", confirmado: false },
-  { emoji: "🫂", seccion: "Dinámica de Despedida", placeholder: "Ej: (Feliz Semana a su hermano)", valor: "", confirmado: false }
+  { emoji: "🧑‍💼", seccion: "Encargado/a Culto JA", placeholder: "Vacío", valor: "", confirmado: false },
+  { emoji: "👣", seccion: "Entrada", placeholder: "Vacío", valor: "", confirmado: false},
+  { emoji: "🤚", seccion: "Ideales JA", placeholder: "Encargado/a de Culto", valor: "", confirmado: true},
+  { emoji: "👋🏻", seccion: "Bienvenida/Presentadores", placeholder: "Vacío", valor: "", confirmado: false},
+  { emoji: "🫂", seccion: "Dinámica de Bienvenida", placeholder: "Ej: Abrazo, saludo al hermano...", valor: "", confirmado: false},
+  { emoji: "🎶", seccion: "Canto Lema", placeholder: "Somos la Iglesia ~ Tema JA 2027", valor: "", confirmado: true},
+  { emoji: "🙏🏻", seccion: "Meditación y Oración", placeholder: "Ej: Galatas...", valor: "", confirmado: false},
+  { emoji: "🧩", seccion: "Dinámica", placeholder: "Vacío", valor: "", confirmado: false},
+  { emoji: "🛐", seccion: "Momento de Oración", placeholder: "Vacío", valor: "", confirmado: false},
+  { emoji: "🙌", seccion: "Testimonio", placeholder: "Vacío", valor: "", confirmado: false},
+  { emoji: "🤝🏻", seccion: "Diezmos y Ofrendas", placeholder: "Himno (77) 'Sea Exaltado'", valor: "", confirmado: true},
+  { emoji: "🤝🏻", seccion: "Ofrenda Musical", placeholder: "Vacío", valor: "", confirmado: false},
+  { emoji: "📖", seccion: "Tema Central", placeholder: "Vacío", valor: "", confirmado: false},
+  { emoji: "🎼", seccion: "Canto Final", placeholder: "Pregúntale a Predicador/a", valor: "", confirmado: false},
+  { emoji: "🙏🏻", seccion: "Oración Final", placeholder: "Predicador/a", valor: "", confirmado: true},
+  { emoji: "🫂", seccion: "Dinámica de Despedida", placeholder: "Feliz Semana a su hermano", valor: "", confirmado: true}
 ];
 
 const programModal = document.getElementById("program-modal");
