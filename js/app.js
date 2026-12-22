@@ -9,6 +9,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_CwYxJxCT3gJor9t9DXmjdA_MgAQ5aRK";
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 let activities = {};
+let programs = {};
 let currentMonthIndex = 0;
 
 const loginView = document.getElementById("login-view");
@@ -78,6 +79,22 @@ async function loadActivitiesFromDB() {
     });
   });
 
+  // Cargar también los programas de culto del año
+  const { data: progData, error: progError } = await sb
+    .from("programas_culto")
+    .select("fecha, items")
+    .gte("fecha", `${YEAR}-01-01`)
+    .lte("fecha", `${YEAR}-12-31`);
+
+  if (progError) {
+    console.error("Error cargando programas:", progError);
+    return;
+  }
+
+  programs = {};
+  (progData || []).forEach((row) => {
+    programs[row.fecha] = row.items || [];
+  });
 }
 
 function renderMonths() {
@@ -143,6 +160,26 @@ function renderCalendar(monthIdx) {
 
     const cell = document.createElement("div");
     cell.className = `day-cell ${isSabbath ? "sabbath" : ""}`;
+
+    // Revisar si el día tiene programa con encargado y si está todo confirmado
+    const progItems = programs[dateKey];
+    if (Array.isArray(progItems) && progItems.length > 0) {
+      const encargadoItem = progItems.find((i) =>
+        i.seccion.toLowerCase().includes("encargado")
+      );
+      const tieneEncargado =
+        encargadoItem &&
+        ((encargadoItem.valor || "").trim() !== "" || encargadoItem.confirmado);
+
+      const todosConfirmados = progItems.every((i) => i.confirmado === true);
+
+      if (tieneEncargado && !todosConfirmados) {
+        cell.classList.add("program-pending");   // 🔴 Borde rojo
+      } else if (tieneEncargado && todosConfirmados) {
+        cell.classList.add("program-complete");  // 🟢 Borde verde
+      }
+    }
+
     cell.innerHTML = `<span class="day-num">${day}</span>`;
 
     dayEvents.forEach((ev) => {
@@ -435,6 +472,11 @@ async function saveProgramToDB() {
   if (error) {
     console.error("Error guardando programa:", error);
   }
+  programs[currentProgramDate] = currentProgramItems.map((i) => ({ ...i }));
+
+  if (!calendarView.classList.contains("hidden")) {
+    renderCalendar(currentMonthIndex);
+  }
 }
 
 function renderProgramItems() {
@@ -547,14 +589,18 @@ sb.channel("cambios-programas")
     "postgres_changes",
     { event: "*", schema: "public", table: "programas_culto" },
     async (payload) => {
-      if (
-        !programModal.classList.contains("hidden") &&
-        payload.new &&
-        payload.new.fecha === currentProgramDate &&
-        Array.isArray(payload.new.items)
-      ) {
-        currentProgramItems = payload.new.items;
-        renderProgramItems();
+      if (payload.new && payload.new.fecha && Array.isArray(payload.new.items)) {
+        programs[payload.new.fecha] = payload.new.items;
+        if (!calendarView.classList.contains("hidden")) {
+          renderCalendar(currentMonthIndex);
+        }
+        if (
+          !programModal.classList.contains("hidden") &&
+          payload.new.fecha === currentProgramDate
+        ) {
+          currentProgramItems = payload.new.items;
+          renderProgramItems();
+        }
       }
     }
   )

@@ -400,3 +400,14 @@ button:hover { opacity: 0.9; }
   background: var(--yellow-soft);
   border-color: var(--yellow);
 }
+
+/* Estado del programa del Culto Joven en el calendario */
+.day-cell.program-pending {
+  border: 2px solid #dc2626 !important;
+  background: #fef2f2 !important;
+}
+
+.day-cell.program-complete {
+  border: 2px solid #16a34a !important;
+  background: #f0fdf4 !important;
+}
