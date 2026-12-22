@@ -121,7 +121,21 @@
 
           <label for="act-notes">Detalles / Responsable</label>
           <textarea id="act-notes" rows="2" placeholder="Ej: Dirección de jóvenes, música especial..."></textarea>
-
+          
+          <!-- SELECTOR DE COLOR -->
+          <label for="act-color">Color en el calendario</label>
+          <div class="color-picker-row">
+            <input type="color" id="act-color" value="#3b82f6" />
+            <div class="color-presets">
+              <button type="button" class="color-dot" data-color="#3b82f6" style="background:#3b82f6;" title="Azul"></button>
+              <button type="button" class="color-dot" data-color="#d97706" style="background:#d97706;" title="Dorado / Maranata"></button>
+              <button type="button" class="color-dot" data-color="#16a34a" style="background:#16a34a;" title="Verde"></button>
+              <button type="button" class="color-dot" data-color="#dc2626" style="background:#dc2626;" title="Rojo"></button>
+              <button type="button" class="color-dot" data-color="#7c3aed" style="background:#7c3aed;" title="Morado"></button>
+              <button type="button" class="color-dot" data-color="#5c4033" style="background:#5c4033;" title="Café"></button>
+            </div>
+          </div>
+          
           <div class="modal-actions">
             <button type="button" id="quick-maranata-btn" class="btn-accent hidden">
               Usar plantilla Maranata Adoración

@@ -75,7 +75,8 @@ async function loadActivitiesFromDB() {
       title: row.titulo,
       start: row.hora_inicio.slice(0, 5),
       end: row.hora_fin.slice(0, 5),
-      notes: row.notas || ""
+      notes: row.notas || "",
+      color: row.color || "#3b82f6"
     });
   });
 
@@ -187,6 +188,10 @@ function renderCalendar(monthIdx) {
       const isMaranata = ev.title.toLowerCase().includes("maranata") || ev.title.toLowerCase().includes("culto joven");
       pill.className = `event-pill ${isMaranata ? "maranata" : ""}`;
       pill.textContent = `${ev.start} ${ev.title}`;
+      if (ev.color) {
+        pill.style.backgroundColor = ev.color;
+        pill.style.color = "#ffffff";
+      }
       cell.appendChild(pill);
     });
 
@@ -256,6 +261,8 @@ function showFormView(ev = null) {
     document.getElementById("act-notes").value = ev.notes || "";
     quickBtn.classList.add("hidden");
 
+    document.getElementById("act-color").value = ev.color || "#3b82f6";
+
   } else {
 
     // +
@@ -266,6 +273,8 @@ function showFormView(ev = null) {
     document.getElementById("act-start").value = "18:00";
     document.getElementById("act-end").value = "19:00";
     quickBtn.classList.toggle("hidden", !currentIsSabbath);
+
+    document.getElementById("act-color").value = currentIsSabbath ? "#d97706" : "#3b82f6";
   }
 }
 
@@ -330,6 +339,12 @@ document.getElementById("quick-maranata-btn").addEventListener("click", () => {
   document.getElementById("act-notes").value = "Programa semanal Tema JA 2027";
 });
 
+document.querySelectorAll(".color-dot").forEach((dot) => {
+  dot.addEventListener("click", () => {
+    document.getElementById("act-color").value = dot.dataset.color;
+  });
+});
+
 activityForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   const key = document.getElementById("selected-date-key").value;
@@ -340,7 +355,8 @@ activityForm.addEventListener("submit", async (e) => {
     titulo: document.getElementById("act-title").value.trim(),
     hora_inicio: document.getElementById("act-start").value,
     hora_fin: document.getElementById("act-end").value,
-    notas: document.getElementById("act-notes").value.trim()
+    notas: document.getElementById("act-notes").value.trim(),
+    color: document.getElementById("act-color").value
   };
 
   let error;
