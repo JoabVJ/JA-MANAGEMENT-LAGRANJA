@@ -420,7 +420,7 @@ sb.channel("cambios-actividades")
 // CULTO JOVEN 
 const DEFAULT_PROGRAM_TEMPLATE = [
   { emoji: "🧑‍💼", seccion: "Encargado/a Culto JA", placeholder: "Vacío", valor: "", confirmado: false },
-  { emoji: "👣", seccion: "Entrada", placeholder: "Vacío", valor: "", confirmado: false},
+  { emoji: "👣", seccion: "Entrada", placeholder: "Todos", valor: "", confirmado: true},
   { emoji: "🤚", seccion: "Ideales JA", placeholder: "Encargado/a de Culto", valor: "", confirmado: true},
   { emoji: "👋🏻", seccion: "Bienvenida/Presentadores", placeholder: "Vacío", valor: "", confirmado: false},
   { emoji: "🫂", seccion: "Dinámica de Bienvenida", placeholder: "Ej: Abrazo, saludo al hermano...", valor: "", confirmado: false},
@@ -430,7 +430,7 @@ const DEFAULT_PROGRAM_TEMPLATE = [
   { emoji: "🛐", seccion: "Momento de Oración", placeholder: "Vacío", valor: "", confirmado: false},
   { emoji: "🙌", seccion: "Testimonio", placeholder: "Vacío", valor: "", confirmado: false},
   { emoji: "🤝🏻", seccion: "Diezmos y Ofrendas", placeholder: "Himno (77) 'Sea Exaltado'", valor: "", confirmado: true},
-  { emoji: "🤝🏻", seccion: "Ofrenda Musical", placeholder: "Vacío", valor: "", confirmado: false},
+  { emoji: "🎤", seccion: "Ofrenda Musical", placeholder: "Vacío", valor: "", confirmado: false},
   { emoji: "📖", seccion: "Tema Central", placeholder: "Vacío", valor: "", confirmado: false},
   { emoji: "🎼", seccion: "Canto Final", placeholder: "Pregúntale a Predicador/a", valor: "", confirmado: false},
   { emoji: "🙏🏻", seccion: "Oración Final", placeholder: "Predicador/a", valor: "", confirmado: true},
