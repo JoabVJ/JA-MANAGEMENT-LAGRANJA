@@ -296,11 +296,17 @@ button:hover { opacity: 0.9; }
   gap: 0.6rem;
   margin-top: 0.75rem;
 }
+
 .day-bottom-actions .btn-add {
-  flex: 1;
+  width: auto;
+  flex: 0 0 auto;
+  padding: 0.65rem 1.4rem;
+  font-size: 1.2rem;
   margin-top: 0;
 }
+
 .btn-church {
+  flex: 1;
   padding: 0.65rem 1.2rem;
   font-size: 1.2rem;
   margin-top: 0;

@@ -371,7 +371,7 @@ const DEFAULT_PROGRAM_TEMPLATE = [
   { emoji: "👋🏻", seccion: "Bienvenida/Presentadores", placeholder: "Vacío", valor: "", confirmado: false},
   { emoji: "🫂", seccion: "Dinámica de Bienvenida", placeholder: "Ej: Abrazo, saludo al hermano...", valor: "", confirmado: false},
   { emoji: "🎶", seccion: "Canto Lema", placeholder: "Somos la Iglesia ~ Tema JA 2027", valor: "", confirmado: true},
-  { emoji: "🙏🏻", seccion: "Meditación y Oración", placeholder: "Ej: Galatas...", valor: "", confirmado: false},
+  { emoji: "🙏🏻", seccion: "Meditación y Oración", placeholder: "Pregúntale a Predicador/a", valor: "", confirmado: false},
   { emoji: "🧩", seccion: "Dinámica", placeholder: "Vacío", valor: "", confirmado: false},
   { emoji: "🛐", seccion: "Momento de Oración", placeholder: "Vacío", valor: "", confirmado: false},
   { emoji: "🙌", seccion: "Testimonio", placeholder: "Vacío", valor: "", confirmado: false},
