@@ -299,6 +299,7 @@ function renderDayActivities(dateKey) {
   dayEvents.forEach((ev) => {
     const li = document.createElement("li");
     li.className = "activity-item";
+    li.style.borderLeft = `4px solid ${ev.color || "#aa00f9"}`;
     li.innerHTML = `
       <div class="activity-info">
         <strong>${ev.title}</strong>
