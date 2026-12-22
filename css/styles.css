@@ -448,3 +448,92 @@ button:hover { opacity: 0.9; }
 .color-dot:hover {
   transform: scale(1.15);
 }
+
+/* =====================================================
+   CORRECCIÓN DE DESCUADRE Y DISEÑO MÓVIL (CELULARES)
+   ===================================================== */
+
+/* Evita que las columnas del calendario se estiren por textos largos */
+.weekdays,
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.day-cell {
+  min-width: 0;          /* Clave para que el texto no ensanche la celda */
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.event-pill {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis; /* Pone "..." si el título es muy largo */
+  box-sizing: border-box;
+}
+
+/* Ajustes específicos para pantallas de celular */
+@media (max-width: 640px) {
+  body {
+    overflow-x: hidden;
+  }
+
+  .topbar {
+    padding: 0.75rem 1rem;
+    box-sizing: border-box;
+  }
+
+  .container {
+    padding: 0.75rem 0.4rem;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .weekdays div {
+    font-size: 0.75rem;
+    padding: 0.25rem 0;
+  }
+
+  .calendar-grid {
+    gap: 3px;
+  }
+
+  .day-cell {
+    min-height: 68px;
+    padding: 0.25rem;
+    border-radius: 6px;
+  }
+
+  .day-num {
+    font-size: 0.75rem;
+  }
+
+  .event-pill {
+    font-size: 0.62rem;
+    padding: 2px 3px;
+    margin-top: 2px;
+    border-radius: 3px;
+  }
+
+  /* Aprovechar todo el ancho en el modal del Culto Joven en celular */
+  .program-items-list {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-content,
+  .modal-wide,
+  .modal-program {
+    width: 96%;
+    padding: 1rem;
+  }
+}
+
+.btn-program-check:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  filter: grayscale(100%);
+}

@@ -533,14 +533,26 @@ function renderProgramItems() {
         await saveProgramToDB();
       });
     } else {
-      // Ticket: guarda el texto y confirma
       const confirmBtn = row.querySelector(".btn-program-check");
+
+      // Desactiva el botón si el campo está vacío (o solo tiene espacios)
+      const toggleConfirmBtn = () => {
+        confirmBtn.disabled = input.value.trim() === "";
+      };
+
+      toggleConfirmBtn(); // Estado inicial al abrir el modal
+      input.addEventListener("input", toggleConfirmBtn); // Actualiza mientras escribes
+
+      // Ticket: guarda el texto y confirma solo si hay contenido
       const confirmar = async () => {
-        currentProgramItems[index].valor = input.value.trim();
+        const val = input.value.trim();
+        if (!val) return;
+        currentProgramItems[index].valor = val;
         currentProgramItems[index].confirmado = true;
         renderProgramItems();
         await saveProgramToDB();
       };
+
       confirmBtn.addEventListener("click", confirmar);
       input.addEventListener("keydown", (e) => {
         if (e.key === "Enter") {
