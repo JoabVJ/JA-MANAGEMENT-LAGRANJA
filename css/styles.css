@@ -121,7 +121,7 @@ button:hover { opacity: 0.9; }
 .calendar-header h3 { color: var(--brown); }
 .weekdays, .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.45rem; }
 .weekdays div { text-align: center; font-weight: 700; font-size: 0.85rem; color: var(--brown-soft); padding: 0.4rem; }
-.weekdays .sabbath-col { color: var(--brown-soft); }
+.weekdays .sabbath-col { color: var(--brown); }
 .day-cell {
   background: var(--card);
   border: 1px solid var(--border);
@@ -310,7 +310,7 @@ button:hover { opacity: 0.9; }
   padding: 0.65rem 1.2rem;
   font-size: 1.2rem;
   margin-top: 0;
-  border: 1px solid #e0a800;
+  border: 1px solid #a6958e;
 }
 
 /* Modal amplio de Programa de Culto */
