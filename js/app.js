@@ -173,14 +173,17 @@ function renderCalendar(monthIdx) {
         ((encargadoItem.valor || "").trim() !== "" || encargadoItem.confirmado);
 
       const todosConfirmados = progItems.every((i) => i.confirmado === true);
+      const todosAvisados = progItems.every((i) => i.avisado === true);
 
       if (tieneEncargado && !todosConfirmados) {
-        cell.classList.add("program-pending");   // 🔴 Borde rojo
-      } else if (tieneEncargado && todosConfirmados) {
-        cell.classList.add("program-complete");  // 🟢 Borde verde
+        cell.classList.add("program-pending");    // 🔴 
+      } else if (tieneEncargado && todosConfirmados && !todosAvisados) {
+        cell.classList.add("program-notifying");  // 🟡 
+      } else if (tieneEncargado && todosConfirmados && todosAvisados) {
+        cell.classList.add("program-complete");   // 🟢 uu
       }
     }
-
+    
     cell.innerHTML = `<span class="day-num">${day}</span>`;
 
     dayEvents.forEach((ev) => {
@@ -419,22 +422,22 @@ sb.channel("cambios-actividades")
 
 // CULTO JOVEN 
 const DEFAULT_PROGRAM_TEMPLATE = [
-  { emoji: "🧑‍💼", seccion: "Encargado/a Culto JA", placeholder: "Vacío", valor: "", confirmado: false },
-  { emoji: "👣", seccion: "Entrada", placeholder: "Todos", valor: "", confirmado: true},
-  { emoji: "🤚", seccion: "Ideales JA", placeholder: "Encargado/a de Culto", valor: "", confirmado: true},
-  { emoji: "👋🏻", seccion: "Bienvenida/Presentadores", placeholder: "Vacío", valor: "", confirmado: false},
-  { emoji: "🫂", seccion: "Dinámica de Bienvenida", placeholder: "Ej: Abrazo, saludo al hermano...", valor: "", confirmado: false},
-  { emoji: "🎶", seccion: "Canto Lema", placeholder: "Somos la Iglesia ~ Tema JA 2027", valor: "", confirmado: true},
-  { emoji: "🙏🏻", seccion: "Meditación y Oración", placeholder: "Pregúntale a Predicador/a", valor: "", confirmado: false},
-  { emoji: "🧩", seccion: "Dinámica", placeholder: "Vacío", valor: "", confirmado: false},
-  { emoji: "🛐", seccion: "Momento de Oración", placeholder: "Vacío", valor: "", confirmado: false},
-  { emoji: "🙌", seccion: "Testimonio", placeholder: "Vacío", valor: "", confirmado: false},
-  { emoji: "🤝🏻", seccion: "Diezmos y Ofrendas", placeholder: "Himno (77) 'Sea Exaltado'", valor: "", confirmado: true},
-  { emoji: "🎤", seccion: "Ofrenda Musical", placeholder: "Vacío", valor: "", confirmado: false},
-  { emoji: "📖", seccion: "Tema Central", placeholder: "Vacío", valor: "", confirmado: false},
-  { emoji: "🎼", seccion: "Canto Final", placeholder: "Pregúntale a Predicador/a", valor: "", confirmado: false},
-  { emoji: "🙏🏻", seccion: "Oración Final", placeholder: "Predicador/a", valor: "", confirmado: true},
-  { emoji: "🫂", seccion: "Dinámica de Despedida", placeholder: "Feliz Semana a su hermano", valor: "", confirmado: true}
+  { emoji: "🧑‍💼", seccion: "Encargado/a Culto JA", placeholder: "Vacío", valor: "", confirmado: false, avisado: false},
+  { emoji: "👣", seccion: "Entrada", placeholder: "Todos", valor: "", confirmado: true, avisado: false},
+  { emoji: "🤚", seccion: "Ideales JA", placeholder: "Encargado/a de Culto", valor: "", confirmado: true, avisado: false},
+  { emoji: "👋🏻", seccion: "Bienvenida/Presentadores", placeholder: "Vacío", valor: "", confirmado: false, avisado: false},
+  { emoji: "🫂", seccion: "Dinámica de Bienvenida", placeholder: "Ej: Abrazo, saludo al hermano...", valor: "", confirmado: false, avisado: false},
+  { emoji: "🎶", seccion: "Canto Lema", placeholder: "Somos la Iglesia ~ Tema JA 2027", valor: "", confirmado: true, avisado: false},
+  { emoji: "🙏🏻", seccion: "Meditación y Oración", placeholder: "Pregúntale a Predicador/a", valor: "", confirmado: false, avisado: false},
+  { emoji: "🧩", seccion: "Dinámica", placeholder: "Vacío", valor: "", confirmado: false, avisado: false},
+  { emoji: "🛐", seccion: "Momento de Oración", placeholder: "Vacío", valor: "", confirmado: false, avisado: false},
+  { emoji: "🙌", seccion: "Testimonio", placeholder: "Vacío", valor: "", confirmado: false, avisado: false},
+  { emoji: "🤝🏻", seccion: "Diezmos y Ofrendas", placeholder: "Himno (77) 'Sea Exaltado'", valor: "", confirmado: true, avisado: false},
+  { emoji: "🎤", seccion: "Ofrenda Musical", placeholder: "Vacío", valor: "", confirmado: false, avisado: false},
+  { emoji: "📖", seccion: "Tema Central", placeholder: "Vacío", valor: "", confirmado: false, avisado: false},
+  { emoji: "🎼", seccion: "Canto Final", placeholder: "Pregúntale a Predicador/a", valor: "", confirmado: false, avisado: false},
+  { emoji: "🙏🏻", seccion: "Oración Final", placeholder: "Predicador/a", valor: "", confirmado: true, avisado: false},
+  { emoji: "🫂", seccion: "Dinámica de Despedida", placeholder: "Feliz Semana a su hermano", valor: "", confirmado: true, avisado: false}
 ];
 
 const programModal = document.getElementById("program-modal");
@@ -464,7 +467,18 @@ async function openProgramModal(dateKey) {
   }
 
   if (data && Array.isArray(data.items) && data.items.length > 0) {
-    currentProgramItems = data.items;
+    // Toma la plantilla actual del JS y conserva valor, confirmado y avisado
+    currentProgramItems = DEFAULT_PROGRAM_TEMPLATE.map((tpl) => {
+      const saved = data.items.find((item) => item.seccion === tpl.seccion);
+      return saved
+        ? {
+            ...tpl,
+            valor: saved.valor,
+            confirmado: saved.confirmado,
+            avisado: Boolean(saved.avisado)
+          }
+        : { ...tpl };
+    });
   } else {
     currentProgramItems = DEFAULT_PROGRAM_TEMPLATE.map((item) => ({ ...item }));
   }
@@ -503,6 +517,8 @@ function renderProgramItems() {
     const row = document.createElement("div");
     row.className = `program-row ${item.confirmado ? "confirmed" : ""}`;
 
+    const isNotified = Boolean(item.avisado);
+
     row.innerHTML = `
       <div class="program-row-top">
         <span class="program-label">${item.emoji} ${item.seccion}</span>
@@ -517,7 +533,8 @@ function renderProgramItems() {
         />
         ${
           item.confirmado
-            ? `<button type="button" class="btn-program-edit" title="Editar">✏️</button>`
+            ? `<button type="button" class="btn-program-bell ${isNotified ? "notified" : ""}" title="${isNotified ? "Avisado (clic para desmarcar)" : "Marcar como avisado"}">🔔</button>
+               <button type="button" class="btn-program-edit" title="Editar">✏️</button>`
             : `<button type="button" class="btn-program-check" title="Confirmar">✅</button>`
         }
       </div>
@@ -526,29 +543,36 @@ function renderProgramItems() {
     const input = row.querySelector(".program-input");
 
     if (item.confirmado) {
-      // Lápiz: desbloquea para editar
+      // 🔔 Campanita: alterna entre avisado / no avisado
+      row.querySelector(".btn-program-bell").addEventListener("click", async () => {
+        currentProgramItems[index].avisado = !currentProgramItems[index].avisado;
+        renderProgramItems();
+        await saveProgramToDB();
+      });
+
+      // ✏️ Lápiz: desbloquea para editar (y quita el "avisado" porque cambió la info)
       row.querySelector(".btn-program-edit").addEventListener("click", async () => {
         currentProgramItems[index].confirmado = false;
+        currentProgramItems[index].avisado = false;
         renderProgramItems();
         await saveProgramToDB();
       });
     } else {
       const confirmBtn = row.querySelector(".btn-program-check");
 
-      // Desactiva el botón si el campo está vacío (o solo tiene espacios)
       const toggleConfirmBtn = () => {
         confirmBtn.disabled = input.value.trim() === "";
       };
 
-      toggleConfirmBtn(); // Estado inicial al abrir el modal
-      input.addEventListener("input", toggleConfirmBtn); // Actualiza mientras escribes
+      toggleConfirmBtn();
+      input.addEventListener("input", toggleConfirmBtn);
 
-      // Ticket: guarda el texto y confirma solo si hay contenido
       const confirmar = async () => {
         const val = input.value.trim();
         if (!val) return;
         currentProgramItems[index].valor = val;
         currentProgramItems[index].confirmado = true;
+        currentProgramItems[index].avisado = false;
         renderProgramItems();
         await saveProgramToDB();
       };
