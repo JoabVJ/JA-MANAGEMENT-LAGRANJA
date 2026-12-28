@@ -173,7 +173,7 @@ function renderCalendar(monthIdx) {
         ((encargadoItem.valor || "").trim() !== "" || encargadoItem.confirmado);
 
       const todosConfirmados = progItems.every((i) => i.confirmado === true);
-      const todosAvisados = progItems.every((i) => i.avisado === true);
+      const todosAvisados = progItems.every((i) => i.fijo || i.avisado === true);
 
       if (tieneEncargado && !todosConfirmados) {
         cell.classList.add("program-pending");    // 🔴 
@@ -423,21 +423,21 @@ sb.channel("cambios-actividades")
 // CULTO JOVEN 
 const DEFAULT_PROGRAM_TEMPLATE = [
   { emoji: "🧑‍💼", seccion: "Encargado/a Culto JA", placeholder: "Vacío", valor: "", confirmado: false, avisado: false},
-  { emoji: "👣", seccion: "Entrada", placeholder: "Todos", valor: "", confirmado: true, avisado: false},
-  { emoji: "🤚", seccion: "Ideales JA", placeholder: "Encargado/a de Culto", valor: "", confirmado: true, avisado: false},
+  { emoji: "👣", seccion: "Entrada", placeholder: "Todos", valor: "", confirmado: true, avisado: true, fijo: true},
+  { emoji: "🤚", seccion: "Ideales JA", placeholder: "Encargado/a de Culto", valor: "", confirmado: true, avisado: true, fijo: true},
   { emoji: "👋🏻", seccion: "Bienvenida/Presentadores", placeholder: "Vacío", valor: "", confirmado: false, avisado: false},
   { emoji: "🫂", seccion: "Dinámica de Bienvenida", placeholder: "Ej: Abrazo, saludo al hermano...", valor: "", confirmado: false, avisado: false},
-  { emoji: "🎶", seccion: "Canto Lema", placeholder: "Somos la Iglesia ~ Tema JA 2027", valor: "", confirmado: true, avisado: false},
+  { emoji: "🎶", seccion: "Canto Lema", placeholder: "Somos la Iglesia ~ Tema JA 2027", valor: "", confirmado: true, avisado: true, fijo: true},
   { emoji: "🙏🏻", seccion: "Meditación y Oración", placeholder: "Pregúntale a Predicador/a", valor: "", confirmado: false, avisado: false},
   { emoji: "🧩", seccion: "Dinámica", placeholder: "Vacío", valor: "", confirmado: false, avisado: false},
   { emoji: "🛐", seccion: "Momento de Oración", placeholder: "Vacío", valor: "", confirmado: false, avisado: false},
   { emoji: "🙌", seccion: "Testimonio", placeholder: "Vacío", valor: "", confirmado: false, avisado: false},
-  { emoji: "🤝🏻", seccion: "Diezmos y Ofrendas", placeholder: "Himno (77) 'Sea Exaltado'", valor: "", confirmado: true, avisado: false},
+  { emoji: "🤝🏻", seccion: "Diezmos y Ofrendas", placeholder: "Himno (77) 'Sea Exaltado'", valor: "", confirmado: true, avisado: true, fijo: true},
   { emoji: "🎤", seccion: "Ofrenda Musical", placeholder: "Vacío", valor: "", confirmado: false, avisado: false},
   { emoji: "📖", seccion: "Tema Central", placeholder: "Vacío", valor: "", confirmado: false, avisado: false},
-  { emoji: "🎼", seccion: "Canto Final", placeholder: "Pregúntale a Predicador/a", valor: "", confirmado: false, avisado: false},
-  { emoji: "🙏🏻", seccion: "Oración Final", placeholder: "Predicador/a", valor: "", confirmado: true, avisado: false},
-  { emoji: "🫂", seccion: "Dinámica de Despedida", placeholder: "Feliz Semana a su hermano", valor: "", confirmado: true, avisado: false}
+  { emoji: "🎼", seccion: "Canto Final", placeholder: "Pregúntale a Predicador/a", valor: "", confirmado: false},
+  { emoji: "🙏🏻", seccion: "Oración Final", placeholder: "Predicador/a", valor: "", confirmado: true, avisado: true, fijo: true},
+  { emoji: "🫂", seccion: "Dinámica de Despedida", placeholder: "Feliz Semana a su hermano", valor: "", confirmado: true, avisado: true, fijo: true}
 ];
 
 const programModal = document.getElementById("program-modal");
@@ -533,7 +533,11 @@ function renderProgramItems() {
         />
         ${
           item.confirmado
-            ? `<button type="button" class="btn-program-bell ${isNotified ? "notified" : ""}" title="${isNotified ? "Avisado (clic para desmarcar)" : "Marcar como avisado"}">🔔</button>
+            ? `${
+                item.fijo
+                  ? ""
+                  : `<button type="button" class="btn-program-bell ${isNotified ? "notified" : ""}" title="${isNotified ? "Avisado (clic para desmarcar)" : "Marcar como avisado"}">🔔</button>`
+              }
                <button type="button" class="btn-program-edit" title="Editar">✏️</button>`
             : `<button type="button" class="btn-program-check" title="Confirmar">✅</button>`
         }
@@ -543,14 +547,17 @@ function renderProgramItems() {
     const input = row.querySelector(".program-input");
 
     if (item.confirmado) {
-      // 🔔 Campanita: alterna entre avisado / no avisado
-      row.querySelector(".btn-program-bell").addEventListener("click", async () => {
-        currentProgramItems[index].avisado = !currentProgramItems[index].avisado;
-        renderProgramItems();
-        await saveProgramToDB();
-      });
+      // 🔔 Campanita: solo existe si NO es una fila fija
+      const bellBtn = row.querySelector(".btn-program-bell");
+      if (bellBtn) {
+        bellBtn.addEventListener("click", async () => {
+          currentProgramItems[index].avisado = !currentProgramItems[index].avisado;
+          renderProgramItems();
+          await saveProgramToDB();
+        });
+      }
 
-      // ✏️ Lápiz: desbloquea para editar (y quita el "avisado" porque cambió la info)
+      // ✏️ Lápiz: desbloquea para editar (y quita el "avisado" si no es fija)
       row.querySelector(".btn-program-edit").addEventListener("click", async () => {
         currentProgramItems[index].confirmado = false;
         currentProgramItems[index].avisado = false;
