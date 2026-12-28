@@ -121,7 +121,7 @@ button:hover { opacity: 0.9; }
 .calendar-header h3 { color: var(--brown); }
 .weekdays, .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.45rem; }
 .weekdays div { text-align: center; font-weight: 700; font-size: 0.85rem; color: var(--brown-soft); padding: 0.4rem; }
-.weekdays .sabbath-col { color: #b48400; }
+.weekdays .sabbath-col { color: var(--brown-soft); }
 .day-cell {
   background: var(--card);
   border: 1px solid var(--border);
@@ -135,7 +135,7 @@ button:hover { opacity: 0.9; }
 }
 .day-cell:hover { border-color: var(--blue); }
 .day-cell.empty { background: transparent; border: none; cursor: default; }
-.day-cell.sabbath { background: var(--yellow-soft); border-color: var(--yellow); }
+.day-cell.sabbath { background:#efe9e6; border-color: #a6958e; }
 .day-num { font-weight: 700; font-size: 0.85rem; color: var(--brown); }
 .event-pill {
   background: var(--blue);
@@ -606,4 +606,18 @@ button:hover { opacity: 0.9; }
 .day-cell.program-notifying {
   border: 2px solid #eab308 !important;
   background: #fefce8 !important;
+}
+
+/* Botón para reiniciar el programa del Culto Joven */
+.btn-reset-program {
+  background: #fee2e2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.95rem;
+  border-radius: 6px;
+}
+
+.btn-reset-program:hover {
+  background: #fecaca;
 }

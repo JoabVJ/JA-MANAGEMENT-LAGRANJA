@@ -446,6 +446,7 @@ const programItemsList = document.getElementById("program-items-list");
 const openProgramBtn = document.getElementById("open-program-btn");
 const closeProgramModalBtn = document.getElementById("close-program-modal");
 const copyProgramBtn = document.getElementById("copy-program-btn");
+const resetProgramBtn = document.getElementById("reset-program-btn");
 
 let currentProgramDate = null;
 let currentProgramItems = [];
@@ -631,6 +632,36 @@ if (copyProgramBtn) {
   });
 }
 
+// Botón 🔄
+if (resetProgramBtn) {
+  resetProgramBtn.addEventListener("click", async () => {
+    if (!currentProgramDate) return;
+
+    const confirmarReset = confirm(
+      "¿Seguro que quieres reiniciar este Culto Joven?\nSe borrarán todas las partes escritas y se volverá a la plantilla predeterminada."
+    );
+    if (!confirmarReset) return;
+
+    const { error } = await sb
+      .from("programas_culto")
+      .delete()
+      .eq("fecha", currentProgramDate);
+
+    if (error) {
+      console.error("Error reiniciando programa:", error);
+      return;
+    }
+
+    delete programs[currentProgramDate];
+    if (!calendarView.classList.contains("hidden")) {
+      renderCalendar(currentMonthIndex);
+    }
+
+    currentProgramItems = DEFAULT_PROGRAM_TEMPLATE.map((item) => ({ ...item }));
+    renderProgramItems();
+  });
+}
+
 // Cerrar modal de programa
 if (closeProgramModalBtn) {
   closeProgramModalBtn.addEventListener("click", () => {
@@ -649,6 +680,22 @@ sb.channel("cambios-programas")
     "postgres_changes",
     { event: "*", schema: "public", table: "programas_culto" },
     async (payload) => {
+
+      if (payload.eventType === "DELETE" && payload.old?.fecha) {
+        delete programs[payload.old.fecha];
+        if (!calendarView.classList.contains("hidden")) {
+          renderCalendar(currentMonthIndex);
+        }
+        if (
+          !programModal.classList.contains("hidden") &&
+          payload.old.fecha === currentProgramDate
+        ) {
+          currentProgramItems = DEFAULT_PROGRAM_TEMPLATE.map((item) => ({ ...item }));
+          renderProgramItems();
+        }
+        return;
+      }
+
       if (payload.new && payload.new.fecha && Array.isArray(payload.new.items)) {
         programs[payload.new.fecha] = payload.new.items;
         if (!calendarView.classList.contains("hidden")) {
