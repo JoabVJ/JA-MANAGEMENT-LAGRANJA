@@ -302,6 +302,7 @@ button:hover { opacity: 0.9; }
   flex: 0 0 auto;
   padding: 0.65rem 1.4rem;
   font-size: 1.2rem;
+  background: var(--yellow);
   margin-top: 0;
 }
 
@@ -310,7 +311,7 @@ button:hover { opacity: 0.9; }
   padding: 0.65rem 1.2rem;
   font-size: 1.2rem;
   margin-top: 0;
-  background: var(--brown);
+  background: var(--brown-soft);
   border: 1px solid #a6958e;
 }
 
