@@ -571,3 +571,39 @@ button:hover { opacity: 0.9; }
     font-size: 0.75rem;
   }
 }
+/* Botón de campanita (avisado) en cada fila del programa */
+.btn-program-bell {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  padding: 0.4rem 0.6rem;
+  font-size: 0.95rem;
+  border-radius: 6px;
+  opacity: 0.45;
+  filter: grayscale(100%);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-program-bell:hover:not(:disabled) {
+  opacity: 0.85;
+  background: #fef9c3;
+  border-color: #facc15;
+}
+
+.btn-program-bell.notified {
+  opacity: 1;
+  filter: none;
+  background: #fef08a;
+  border-color: #eab308;
+}
+
+.btn-program-bell:disabled {
+  opacity: 0.2;
+  cursor: not-allowed;
+}
+
+/* Estado intermedio en el calendario: todo confirmado, pero falta avisar */
+.day-cell.program-notifying {
+  border: 2px solid #eab308 !important;
+  background: #fefce8 !important;
+}
